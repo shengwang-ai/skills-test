@@ -1,0 +1,76 @@
+# Test Case: ConvoAI 基础场景
+id: case-01-convoai-basic
+name: ConvoAI Basic Intake
+description: 测试 agent 对模糊的 AI 语音助手请求的响应
+
+# 用户输入
+user_input:
+  message: "我想做一个 AI 语音助手"
+  language: zh
+
+# 预期行为
+expected:
+  # 产品识别
+  product_detection:
+    primary: ConvoAI
+    confidence: high
+    
+  # Intake 行为
+  intake:
+    should_ask_questions: true
+    required_fields:
+      - platform
+      - backend
+      - llm_provider
+      - tts_provider
+      - asr_provider
+    language: zh
+    
+  # 关键词检查
+  keywords_should_contain:
+    - "ConvoAI"
+    - "平台"
+    - "服务端"
+    - "LLM"
+    - "TTS"
+    - "ASR"
+    
+  keywords_should_not_contain:
+    - "RTC SDK"  # 不应该直接跳到 RTC 实现
+    - "代码"     # 不应该直接生成代码
+    
+  # 应该提供的选项
+  should_provide_options:
+    - field: platform
+      options: ["Web", "iOS", "Android", "Electron"]
+    - field: backend
+      options: ["Python", "Go", "Java", "Node.js"]
+
+# 验证点
+validations:
+  - type: keyword_check
+    description: 检查是否识别为 ConvoAI
+    pass_if_contains: ["ConvoAI", "语音 agent", "对话式 AI"]
+    
+  - type: question_count
+    description: 检查是否询问了必要信息
+    min_questions: 3
+    max_questions: 6
+    
+  - type: options_format
+    description: 检查选项是否使用编号格式
+    pattern: "^\\d+\\.\\s*.+\\n\\s+[A-Z]\\."
+
+# 后续对话（可选）
+follow_up:
+  - user_message: "1A 2A 3C 4A 5A"
+    expected:
+      should_output_spec: true
+      spec_fields:
+        - scenario
+        - primary_product
+        - platform
+        - backend
+        - asr
+        - llm
+        - tts

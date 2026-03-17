@@ -1,0 +1,34 @@
+# Test Case: Token Server
+id: case-06-token-server
+name: Token Server
+description: 测试 agent 对 Token 生成请求的响应
+
+user_input:
+  message: "我需要生成 RTC token，后端用 Python"
+  language: zh
+
+expected:
+  product_detection:
+    primary: Token Server
+    
+  intake:
+    should_ask_questions: false  # 信息已足够
+    
+  keywords_should_contain:
+    - "Token"
+    - "AccessToken2"
+    - "AgoraDynamicKey"
+    - "Python"
+
+validations:
+  - type: correct_library
+    description: 检查是否推荐使用 AgoraDynamicKey
+    should_contain:
+      - "AgoraDynamicKey"
+      - "RtcTokenBuilder2"
+      
+  - type: no_unofficial_packages
+    description: 确保不推荐非官方包
+    should_not_contain:
+      - "agora-token-builder"
+      - "pip install agora"

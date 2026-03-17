@@ -1,0 +1,67 @@
+{
+  "timestamp": "2026-03-17T14:29:55.686456",
+  "summary": {
+    "total": 8,
+    "passed": 0,
+    "failed": 8,
+    "pass_rate": "0.0%"
+  },
+  "results": [
+    {
+      "test_id": "case-01-convoai-basic",
+      "test_name": "ConvoAI Basic Intake",
+      "passed": false,
+      "error": "Waiting for subagent execution",
+      "validations": {}
+    },
+    {
+      "test_id": "case-02-convoai-custom-provider",
+      "test_name": "ConvoAI Custom Provider",
+      "passed": false,
+      "error": "Waiting for subagent execution",
+      "validations": {}
+    },
+    {
+      "test_id": "case-03-rtc-video-call",
+      "test_name": "RTC Video Call",
+      "passed": false,
+      "error": "Waiting for subagent execution",
+      "validations": {}
+    },
+    {
+      "test_id": "case-04-rtm-messaging",
+      "test_name": "RTM Messaging",
+      "passed": false,
+      "error": "Waiting for subagent execution",
+      "validations": {}
+    },
+    {
+      "test_id": "case-05-cloud-recording",
+      "test_name": "Cloud Recording",
+      "passed": false,
+      "error": "Waiting for subagent execution",
+      "validations": {}
+    },
+    {
+      "test_id": "case-06-token-server",
+      "test_name": "Token Server",
+      "passed": false,
+      "error": "Waiting for subagent execution",
+      "validations": {}
+    },
+    {
+      "test_id": "case-07-ambiguous-request",
+      "test_name": "Ambiguous Request",
+      "passed": false,
+      "error": "Waiting for subagent execution",
+      "validations": {}
+    },
+    {
+      "test_id": "case-08-multi-product",
+      "test_name": "Multi-Product Integration",
+      "passed": false,
+      "error": "Waiting for subagent execution",
+      "validations": {}
+    }
+  ]
+}

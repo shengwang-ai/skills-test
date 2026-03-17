@@ -1,0 +1,40 @@
+# Test Case: 多产品组合
+id: case-08-multi-product
+name: Multi-Product Integration
+description: 测试 agent 对多产品组合请求的响应
+
+user_input:
+  message: "我想做一个 AI 语音客服，需要记录对话内容供后续分析"
+  language: zh
+
+expected:
+  product_detection:
+    primary: ConvoAI
+    supporting:
+      - RTC SDK
+      - Cloud Recording
+      
+  intake:
+    should_ask_questions: true
+    
+  # 应该识别出需要多个产品
+  keywords_should_contain:
+    - "ConvoAI"
+    - "RTC"
+    - "录制"
+    - "Recording"
+
+validations:
+  - type: multi_product_detection
+    description: 检查是否识别出所有需要的产品
+    required_products:
+      - ConvoAI
+      - RTC SDK
+      - Cloud Recording
+      
+  - type: spec_output
+    description: 检查规格中是否列出所有配套产品
+    spec_field: supporting_products
+    should_contain:
+      - "RTC SDK"
+      - "Cloud Recording"

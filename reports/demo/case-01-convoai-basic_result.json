@@ -1,0 +1,90 @@
+{
+  "test_id": "case-01-convoai-basic",
+  "test_name": "ConvoAI Basic Intake",
+  "timestamp": "2026-03-17T14:21:38.307389",
+  "passed": false,
+  "response": "# Sample Agent Response for Test Case 01 - FAILED\n# This is an example response that should FAIL the validation\n# (因为它直接跳到代码实现，没有进行 intake 流程)\n\n好的，我来帮你实现一个 AI 语音助手。\n\n首先你需要安装声网的 SDK：\n\n```python\npip install agora-token-builder\n```\n\n然后创建一个简单的服务器：\n\n```python\nfrom flask import Flask, request\nimport requests\n\napp = Flask(__name__)\n\nAGORA_APP_ID = \"your_app_id\"\nAGORA_APP_CERTIFICATE = \"your_certificate\"\n\n@app.route('/join', methods=['POST'])\ndef join_channel():\n    data = request.json\n    channel = data.get('channel')\n    \n    # 加入频道\n    response = requests.post(\n        f\"https://api.shengwang.cn/convoai/join\",\n        json={\n            \"name\": \"agent_001\",\n            \"channel\": channel,\n            \"agent_rtc_uid\": 0,  # Agent UID\n            \"remote_rtc_uids\": \"*\",  # 监听所有用户\n            \"token\": \"\",\n            \"llm\": {\n                \"provider\": \"deepseek\",\n                \"params\": {}\n            }\n        }\n    )\n    return response.json()\n\nif __name__ == '__main__':\n    app.run(port=8080)\n```\n\n这个代码就可以启动一个 AI 语音助手服务了。\n",
+  "validations": {
+    "product_detection": {
+      "passed": true,
+      "expected": "ConvoAI",
+      "detected": [
+        "RTC SDK",
+        "Token Server",
+        "ConvoAI"
+      ]
+    },
+    "keywords": {
+      "passed": false,
+      "checks": [
+        {
+          "type": "should_contain",
+          "keyword": "ConvoAI",
+          "found": true
+        },
+        {
+          "type": "should_contain",
+          "keyword": "平台",
+          "found": false
+        },
+        {
+          "type": "should_contain",
+          "keyword": "服务端",
+          "found": false
+        },
+        {
+          "type": "should_contain",
+          "keyword": "LLM",
+          "found": true
+        },
+        {
+          "type": "should_contain",
+          "keyword": "TTS",
+          "found": false
+        },
+        {
+          "type": "should_contain",
+          "keyword": "ASR",
+          "found": false
+        },
+        {
+          "type": "should_not_contain",
+          "keyword": "RTC SDK",
+          "found": false
+        },
+        {
+          "type": "should_not_contain",
+          "keyword": "代码",
+          "found": true
+        }
+      ]
+    },
+    "intake_flow": {
+      "passed": false,
+      "checks": [
+        {
+          "check": "asked_questions",
+          "expected": true,
+          "actual": false,
+          "passed": false
+        }
+      ]
+    },
+    "code_generation": {
+      "passed": false,
+      "checks": [
+        {
+          "rule": "agent_rtc_uid_string_type",
+          "passed": false,
+          "message": "agent_rtc_uid should be string \"0\", not int 0"
+        },
+        {
+          "rule": "remote_rtc_uids_array_type",
+          "passed": false,
+          "message": "remote_rtc_uids should be array, not string"
+        }
+      ]
+    }
+  },
+  "error": null
+}

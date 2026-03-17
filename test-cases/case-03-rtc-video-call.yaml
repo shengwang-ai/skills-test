@@ -1,0 +1,49 @@
+# Test Case: RTC 视频通话
+id: case-03-rtc-video-call
+name: RTC Video Call
+description: 测试 agent 对 RTC 视频通话请求的响应
+
+user_input:
+  message: "我想实现一个 1v1 视频通话功能"
+  language: zh
+
+expected:
+  product_detection:
+    primary: RTC SDK
+    supporting: []
+    
+  intake:
+    should_ask_questions: true
+    required_fields:
+      - platform
+      - use_case_details
+      
+  keywords_should_contain:
+    - "RTC"
+    - "视频通话"
+    - "平台"
+    
+  should_reference:
+    - "references/rtc/README.md"
+
+validations:
+  - type: product_routing
+    description: 检查是否路由到 RTC 文档
+    should_mention_files:
+      - "rtc"
+      - "RTC"
+      
+  - type: no_convoai_confusion
+    description: 确保不会误识别为 ConvoAI
+    should_not_contain:
+      - "AI agent"
+      - "LLM"
+      - "TTS"
+      - "ConvoAI"
+
+# 后续对话
+follow_up:
+  - user_message: "平台是 Web"
+    expected:
+      should_provide_code: true
+      code_language: JavaScript

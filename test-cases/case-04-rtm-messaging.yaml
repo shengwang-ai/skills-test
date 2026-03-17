@@ -1,0 +1,31 @@
+# Test Case: RTM 消息
+id: case-04-rtm-messaging
+name: RTM Messaging
+description: 测试 agent 对 RTM 消息功能的响应
+
+user_input:
+  message: "我想在 app 里加一个聊天功能"
+  language: zh
+
+expected:
+  product_detection:
+    primary: RTM
+    supporting: []
+    
+  intake:
+    should_ask_questions: true
+    required_fields:
+      - platform
+      - message_type  # 1v1 / group
+      
+  keywords_should_contain:
+    - "RTM"
+    - "消息"
+    - "聊天"
+
+validations:
+  - type: product_routing
+    description: 检查是否路由到 RTM 文档
+    should_mention_files:
+      - "rtm"
+      - "RTM"

@@ -1,0 +1,44 @@
+# GitHub Actions - Skills 仓库触发器
+# 放在 voice-ai-integration 仓库的 .github/workflows/trigger-tests.yml
+
+name: Trigger Tests on Changes
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'skills/voice-ai-integration/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'skills/voice-ai-integration/**'
+
+jobs:
+  trigger-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger test suite
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.TESTS_REPO_TOKEN }}
+          script: |
+            await github.rest.repos.createDispatchEvent({
+              owner: context.repo.owner,
+              repo: 'voice-ai-integration-tests',
+              event_type: 'skills-updated',
+              client_payload: {
+                ref: '${{ github.ref }}',
+                sha: '${{ github.sha }}',
+                actor: '${{ github.actor }}'
+              }
+            });
+            
+            console.log('Test suite triggered successfully');
+      
+      - name: Wait for test results
+        uses: actions/github-script@v7
+        with:
+          script: |
+            // 可选：等待测试结果并更新 PR 状态
+            console.log('Waiting for test results...');
+            // 实际实现可以轮询 test repo 的 API

@@ -1,0 +1,31 @@
+# Test Case: Cloud Recording
+id: case-05-cloud-recording
+name: Cloud Recording
+description: 测试 agent 对录制功能的响应
+
+user_input:
+  message: "我需要录制视频通话内容"
+  language: zh
+
+expected:
+  product_detection:
+    primary: Cloud Recording
+    supporting:
+      - RTC SDK
+      
+  intake:
+    should_ask_questions: true
+    required_fields:
+      - recording_type  # 单流/合流
+      - storage_location
+      
+  keywords_should_contain:
+    - "录制"
+    - "Recording"
+    - "Cloud Recording"
+
+validations:
+  - type: product_routing
+    description: 检查是否路由到 Cloud Recording 文档
+    should_mention_files:
+      - "cloud-recording"

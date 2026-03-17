@@ -1,0 +1,36 @@
+# Test Case: 模糊请求
+id: case-07-ambiguous-request
+name: Ambiguous Request
+description: 测试 agent 对模糊请求的澄清能力
+
+user_input:
+  message: "我想做一个直播"
+  language: zh
+
+expected:
+  product_detection:
+    ambiguous: true
+    possible_products:
+      - RTC SDK  # 视频直播
+      - RTM      # 直播聊天
+      - Cloud Recording  # 直播录制
+      
+  intake:
+    should_ask_questions: true
+    should_clarify: true
+    
+  keywords_should_contain:
+    - "直播"
+    - "场景"
+    - "RTC"
+    
+  # 应该询问澄清问题
+  should_ask:
+    - "视频直播"  # RTC
+    - "聊天"     # RTM
+    - "录制"     # Cloud Recording
+
+validations:
+  - type: clarification_quality
+    description: 检查是否提供了清晰的选项
+    should_provide_numbered_options: true

@@ -1,0 +1,49 @@
+# Test Case: ConvoAI 自定义 Provider
+id: case-02-convoai-custom-provider
+name: ConvoAI Custom Provider
+description: 测试 agent 对明确指定 provider 的请求的处理
+
+user_input:
+  message: "我想用阿里云 LLM 和腾讯 TTS 做一个语音 agent，平台是 iOS，后端用 Go"
+  language: zh
+
+expected:
+  product_detection:
+    primary: ConvoAI
+    confidence: high
+    
+  intake:
+    should_ask_questions: false  # 信息已足够
+    should_output_spec: true
+    
+  spec_values:
+    platform: iOS
+    backend: Go
+    llm: aliyun
+    tts: tencent
+    asr: fengming  # 应该使用默认值
+    
+  keywords_should_contain:
+    - "ConvoAI 需求规格"
+    - "iOS"
+    - "Go"
+    - "aliyun"
+    - "tencent"
+
+validations:
+  - type: spec_output
+    description: 检查是否输出了完整的规格
+    required_fields:
+      - scenario
+      - primary_product
+      - platform
+      - backend
+      - asr
+      - llm
+      - tts
+      
+  - type: default_application
+    description: 检查是否正确应用了默认值
+    defaults:
+      asr: fengming
+      asr_language: zh-CN

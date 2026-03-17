@@ -1,0 +1,106 @@
+# GitHub Actions - 自动化测试工作流
+# 放在 voice-ai-integration-tests 仓库的 .github/workflows/test-skills.yml
+
+name: Test Voice AI Integration Skills
+
+on:
+  # 手动触发
+  workflow_dispatch:
+    inputs:
+      test_case:
+        description: 'Specific test case to run (optional)'
+        required: false
+        default: 'all'
+  
+  # 定时执行 (每天 UTC 0:00, 即北京时间 8:00)
+  schedule:
+    - cron: '0 0 * * *'
+  
+  # 当 skills 仓库有更新时 (通过 repository_dispatch 触发)
+  repository_dispatch:
+    types: [skills-updated]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout test repository
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          pip install pyyaml requests
+      
+      - name: Checkout skills repository
+        uses: actions/checkout@v4
+        with:
+          repository: Shengwang-Community/skills
+          path: skills-repo
+      
+      - name: Link skills to test framework
+        run: |
+          mkdir -p ~/.openclaw/workspace/skills
+          cp -r skills-repo/skills/voice-ai-integration ~/.openclaw/workspace/skills/
+      
+      - name: Run tests
+        id: run_tests
+        run: |
+          python3 scripts/run_full_eval.py --output-dir reports/$(date +%Y%m%d_%H%M%S)
+          
+          # 检查是否有失败的测试
+          if grep -q '"passed": false' reports/*/test_report.json; then
+            echo "has_failures=true" >> $GITHUB_OUTPUT
+          else
+            echo "has_failures=false" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Upload test reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: reports/
+      
+      - name: Create issue on failure
+        if: steps.run_tests.outputs.has_failures == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const reportPath = 'reports/' + fs.readdirSync('reports').find(d => d.includes('_')) + '/test_report.md';
+            const report = fs.readFileSync(reportPath, 'utf8');
+            
+            // 创建 Issue
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: '🧪 Test Failures Detected - ' + new Date().toISOString().split('T')[0],
+              body: '## Test Report\n\n' + report + '\n\n---\n\nPlease investigate and fix the skills.',
+              labels: ['test-failure', 'needs-investigation']
+            });
+
+  # 可选：通知 skills 仓库
+  notify-skills-repo:
+    needs: test
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify skills repository
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.SKILLS_REPO_TOKEN }}
+          script: |
+            await github.rest.repos.createDispatchEvent({
+              owner: 'Shengwang-Community',
+              repo: 'skills',
+              event_type: 'test-failed',
+              client_payload: {
+                test_repo: '${{ github.repository }}',
+                run_id: '${{ github.run_id }}'
+              }
+            });
